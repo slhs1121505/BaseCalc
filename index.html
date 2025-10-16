@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>進位四則運算小工具</title>
+<style>
+  body{font-family:Inter,sans-serif;background:#f9f9f9;margin:0;padding:24px;display:flex;justify-content:center}
+  .container{max-width:980px;width:100%}
+  .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 12px 36px rgba(0,0,0,0.05);position:relative;padding-bottom:96px}
+  h2{margin:0 0 18px 0}
+  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px}
+  .field{display:flex;flex-direction:column;flex:1}
+  label{font-size:12px;color:#666;margin-bottom:6px}
+  input[type=text]{padding:8px;border:1px solid #bbb;border-radius:6px;min-width:120px;height:40px;box-sizing:border-box;font-size:16px}
+  .btn-group{display:flex;gap:6px;margin-top:6px}
+  .btn{padding:6px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;font-weight:600;font-size:14px}
+  .btn.active{background:#333;color:#fff;border-color:#333}
+  .ops{display:flex;gap:8px;margin:10px 0}
+  .op-btn{flex:1;padding:8px 0;border:1px solid #bbb;border-radius:8px;background:#fff;cursor:pointer;font-size:18px;font-weight:700}
+  .op-btn.active{background:#333;color:#fff;border-color:#333}
+  #result{padding:14px;background:#f5f5f5;border-radius:8px;font-size:16px;min-height:24px}
+  .footer-credit{position:absolute;right:16px;bottom:12px;font-size:13px;color:#666}
+  .footer-credit a{color:inherit;text-decoration:none}
+  .footer-credit a strong{font-weight:800;color:#222}
+  @media(max-width:520px){
+    .row{flex-direction:column}
+    .card{padding-bottom:120px}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h2>進位四則運算小工具</h2>
+    <div class="row">
+      <div class="field">
+        <label>第一個數</label>
+        <input id="a" type="text" value="3">
+        <div class="btn-group" id="baseA">
+          <button data-base="2" class="btn">2</button>
+          <button data-base="8" class="btn">8</button>
+          <button data-base="10" class="btn active">10</button>
+          <button data-base="16" class="btn">16</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>第二個數</label>
+        <input id="b" type="text" value="5">
+        <div class="btn-group" id="baseB">
+          <button data-base="2" class="btn">2</button>
+          <button data-base="8" class="btn">8</button>
+          <button data-base="10" class="btn active">10</button>
+          <button data-base="16" class="btn">16</button>
+        </div>
+      </div>
+    </div>
+    <div class="ops" id="ops">
+      <button data-op="+" class="op-btn active">＋</button>
+      <button data-op="-" class="op-btn">－</button>
+      <button data-op="*" class="op-btn">×</button>
+      <button data-op="/" class="op-btn">÷</button>
+    </div>
+    <div class="field">
+      <label>結果</label>
+      <div id="result">0</div>
+      <div class="btn-group" id="baseOut">
+        <button data-base="2" class="btn">2</button>
+        <button data-base="8" class="btn">8</button>
+        <button data-base="10" class="btn active">10</button>
+        <button data-base="16" class="btn">16</button>
+      </div>
+    </div>
+
+    <div class="footer-credit">
+      <a href="https://github.com/slhs1121505/" target="_blank" rel="noopener noreferrer"><strong>張子夫</strong> 製作</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const aEl=document.getElementById('a'), bEl=document.getElementById('b'), rEl=document.getElementById('result');
+let baseA=10, baseB=10, baseOut=10, op='+';
+
+function convertBase(val,from,to){
+  if(val.trim()==='') return '';
+  try{
+    const num=parseInt(val,from);
+    if(isNaN(num)) return '';
+    return num.toString(to).toUpperCase();
+  }catch{ return ''; }
+}
+
+function getDecimal(val,base){
+  const n=parseInt(val,base);
+  return isNaN(n)?0:n;
+}
+
+function render(){
+  const a=getDecimal(aEl.value,baseA);
+  const b=getDecimal(bEl.value,baseB);
+  let res;
+  switch(op){
+    case '+':res=a+b;break;
+    case '-':res=a-b;break;
+    case '*':res=a*b;break;
+    case '/':res=b===0?NaN:a/b;break;
+  }
+  rEl.textContent=isNaN(res)?'錯誤':res.toString(baseOut).toUpperCase();
+}
+
+function setActive(group,btn){
+  group.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+document.querySelectorAll('#baseA .btn').forEach(btn=>{
+  btn.onclick=()=>{
+    setActive(btn.parentElement,btn);
+    const newBase=parseInt(btn.dataset.base);
+    const dec=getDecimal(aEl.value,baseA);
+    aEl.value=dec.toString(newBase).toUpperCase();
+    baseA=newBase;render();
+  };
+});
+document.querySelectorAll('#baseB .btn').forEach(btn=>{
+  btn.onclick=()=>{
+    setActive(btn.parentElement,btn);
+    const newBase=parseInt(btn.dataset.base);
+    const dec=getDecimal(bEl.value,baseB);
+    bEl.value=dec.toString(newBase).toUpperCase();
+    baseB=newBase;render();
+  };
+});
+document.querySelectorAll('#baseOut .btn').forEach(btn=>{
+  btn.onclick=()=>{
+    setActive(btn.parentElement,btn);
+    baseOut=parseInt(btn.dataset.base);
+    render();
+  };
+});
+document.querySelectorAll('#ops .op-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('#ops .op-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    op=btn.dataset.op;
+    render();
+  };
+});
+aEl.oninput=bEl.oninput=render;
+render();
+</script>
+</body>
+</html>
